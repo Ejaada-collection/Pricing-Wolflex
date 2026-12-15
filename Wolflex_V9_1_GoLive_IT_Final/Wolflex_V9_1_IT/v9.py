@@ -71,5 +71,7 @@ def pdf_quote(s,rows,totals,reference,client_ref,issued,expiry):
  try:
     from weasyprint import HTML
     return HTML(string=html_doc).write_pdf()
-except Exception as exc:
-    raise RuntimeError(f"PDF generation failed: {exc}") from exc
+ except Exception as exc:
+    raise RuntimeError(
+        f"PDF generation failed: {exc}"
+    ) from exc
