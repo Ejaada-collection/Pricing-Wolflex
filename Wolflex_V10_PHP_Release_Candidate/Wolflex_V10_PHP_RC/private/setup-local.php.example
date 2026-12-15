@@ -1,0 +1,3 @@
+<?php
+// Rename to setup-local.php in private folder. All roots must be real paths.
+return ['origin'=>'https://pricing.wolflex.sa','public_roots'=>['/home/ACCOUNT/public_html','/home/ACCOUNT/wolflex/public']];

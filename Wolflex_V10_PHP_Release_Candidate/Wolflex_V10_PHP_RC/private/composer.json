@@ -1,0 +1,1 @@
+{"name":"wolflex/pricing","description":"Internal Wolflex PHP edition","require":{"php":">=8.2 <8.6","mpdf/mpdf":"^8.2","ext-pdo":"*","ext-pdo_mysql":"*","ext-sodium":"*","ext-mbstring":"*","ext-gd":"*"},"config":{"allow-plugins":false,"sort-packages":true}}

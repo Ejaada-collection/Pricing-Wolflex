@@ -1,0 +1,19 @@
+156 independent pricing cases passed
+Total local assertions: 182
+PDO drivers: 
+Total local assertions including foreign and full catalog: 186
+No syntax errors detected in public/index.php
+No syntax errors detected in public/setup/index.php
+No syntax errors detected in private/tests/test.php
+No syntax errors detected in private/core.php
+No syntax errors detected in private/api.php
+No syntax errors detected in private/pricing.php
+No syntax errors detected in private/ops/backup.php
+No syntax errors detected in private/ops/restore.php
+No syntax errors detected in private/preflight.php
+JavaScript syntax checks: 10 passed
+Original pricing and foreign details files: byte-identical to V9.1
+MySQL integration: NOT RUN (pdo_mysql absent).
+mPDF Arabic rendering: NOT RUN (vendor dependencies absent).
+Browser/HTTP workflows, Apache rewrite, backup/restore MySQL, concurrency, security review and hosting acceptance: NOT RUN.
+Release candidate only; not approved for production.
