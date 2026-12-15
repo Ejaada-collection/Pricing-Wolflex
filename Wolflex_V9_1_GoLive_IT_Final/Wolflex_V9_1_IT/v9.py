@@ -69,9 +69,9 @@ def pdf_quote(s,rows,totals,reference,client_ref,issued,expiry):
   extra+='<h3>الإقامة المميزة</h3><p>المنتج: '+e(products.get(f.get('resProduct')))+'</p>'
  html_doc=f'''<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>@page{{size:A4;margin:14mm 13mm 29mm;@bottom-center{{content:element(foot)}}}}body{{font-family:'Noto Sans Arabic',sans-serif;color:#17313b;font-size:10pt;line-height:1.65;overflow-wrap:anywhere}}header{{border-bottom:3px solid #be9877;padding-bottom:6mm}}header img{{width:95mm}}h1{{font-size:21pt;margin:3mm 0}}h3{{font-size:12pt;color:#16323c;background:#eef4f5;padding:2mm;break-after:avoid}}table{{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt}}td,th{{border-bottom:1px solid #dce5e7;padding:2mm;text-align:right;vertical-align:top}}th{{background:#f3f6f7}}th:first-child{{width:34%}}tr{{break-inside:avoid}}.total{{background:#eef4f5;padding:4mm;break-inside:avoid}}.total p{{margin:1mm}}.foot{{position:running(foot);width:180mm}}.foot img{{width:174mm}}.ref{{direction:ltr;unicode-bidi:isolate}}small{{color:#657981}}</style><div class="foot"><img src="data:image/png;base64,{footer}"></div><header><img src="data:image/png;base64,{logo}"><h1>عرض سعر الخدمات</h1><p>رقم العرض: <b class="ref">{e(reference)}</b> · رقم العميل: <span class="ref">{e(client_ref)}</span></p><p>تاريخ الإصدار: {e(issued)} · صالح حتى: {e(expiry)}</p></header><h3>بيانات العميل</h3><p><b>{e(f.get('clientName'))}</b> · {e(f.get('city'))}<br>مسؤول التواصل: {e(f.get('contactName'))} · <span class="ref">{e(f.get('phone'))}</span></p><p>نشاط العميل: {e(f.get('activity'))}<br>نطاق الطلب: {e(f.get('brief'))}</p>{''.join(parts)}{extra}<div class="total"><p>الخصم العام: {e(f.get('finalDiscount','0'))}%</p><p>صافي الأتعاب: {m(totals['net'])} ر.س</p><p>ضريبة القيمة المضافة: {m(totals['vat'])} ر.س</p><p>الرسوم الحكومية (تقديرية): {m(totals['gov'])} ر.س</p><p><b>الإجمالي: {m(totals['grand'])} ر.س</b></p></div><p><small>الرسوم الحكومية منفصلة عن أتعاب وولفليكس وقابلة للتحديث وفق الجهات المختصة. هذا العرض صادر من النظام بعد الاعتماد الداخلي، ولا يعتبر عقداً ملزماً قبل استكمال التعاقد.</small></p></html>'''
  try:
-    from weasyprint import HTML
-    return HTML(string=html_doc).write_pdf()
+     from weasyprint import HTML
+     return HTML(string=html_doc).write_pdf()
  except Exception as exc:
-    raise RuntimeError(
+     raise RuntimeError(
         f"PDF generation failed: {exc}"
     ) from exc
