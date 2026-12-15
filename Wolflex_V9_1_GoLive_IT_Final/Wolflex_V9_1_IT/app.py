@@ -1,17 +1,26 @@
 """Wolflex V9 WSGI application. Local development: python app.py serve."""
 import v9
 from datetime import timedelta
-import os, sys, json, re, sqlite3, secrets, hashlib, hmac, time, getpass, traceback, base64, math
+import os, sys, json, re, secrets, hashlib, hmac, time, getpass, traceback, base64, math
+import psycopg
+from psycopg.rows import dict_row
 from pathlib import Path
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from contextlib import closing
 from http.cookies import SimpleCookie
 from wsgiref.simple_server import make_server
+import psycopg
+from psycopg.rows import dict_row
 os.umask(0o077)
-ROOT=Path(__file__).resolve().parent
-DB=Path(os.getenv('WLX_DB','/tmp/wolflex.sqlite3'))
-ORIGIN=os.getenv('WLX_ORIGIN','http://127.0.0.1:8000').rstrip('/')
+ROOT = Path(__file__).resolve().parent
+DATABASE_URL = os.getenv('DATABASE_URL')
+if not DATABASE_URL:
+    raise RuntimeError('DATABASE_URL environment variable is required')
+ORIGIN = os.getenv(
+    'WLX_ORIGIN',
+    'http://127.0.0.1:8000'
+).rstrip('/')
 SECURE=ORIGIN.startswith('https://')
 POLICY=json.loads((ROOT/'policy.json').read_text())
 CRYPT,KEY=v9.key_for(DB,SECURE)
@@ -35,9 +44,13 @@ def unseal(x):
 def unpack(x):return json.loads(unseal(x))
 def digest(x): return hashlib.sha256(x.encode()).hexdigest()
 def connect():
- DB.parent.mkdir(parents=True,exist_ok=True); c=sqlite3.connect(DB,timeout=15,isolation_level=None); c.row_factory=sqlite3.Row
- c.execute('PRAGMA foreign_keys=ON'); c.execute('PRAGMA busy_timeout=15000'); return c
-
+    if not DATABASE_URL:
+        raise RuntimeError('DATABASE_URL is not configured')
+    return psycopg.connect(
+        DATABASE_URL,
+        autocommit=True,
+        row_factory=dict_row
+    )
 def init():
  with closing(connect()) as c:
   c.execute('PRAGMA journal_mode=WAL');c.execute('PRAGMA secure_delete=ON')
