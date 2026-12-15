@@ -358,9 +358,9 @@ def app(e,start):
    return response(start,200,v,headers=headers)
   def redirect(url):return response(start,302,b'',headers=[('Location',url)])
   if p=='/api/login' and m=='POST':
-   username=field(d,'username',40).lower();pw=raw_password(d,'password');t=int(time.time());a=c.execute('SELECT * FROM attempts WHERE username=?',(username,)).fetchone()
+   username=field(d,'username',40).lower();pw=raw_password(d,'password');t=int(time.time());a=c.execute('SELECT * FROM attempts WHERE username=%s',(username,)).fetchone()
    if a and a['until']>t and a['count']>=5:raise Err(429,'محاولات كثيرة. أعد المحاولة بعد 15 دقيقة.')
-   row=c.execute('SELECT * FROM users WHERE username=?',(username,)).fetchone(); valid=verify(pw,row['password'] if row else DUMMY)
+   row=c.execute('SELECT * FROM users WHERE username=%s',(username,)).fetchone(); valid=verify(pw,row['password'] if row else DUMMY)
    if not row or not valid or not row['active']:
     count=(a['count'] if a and a['until']>t else 0)+1;c.execute('INSERT OR REPLACE INTO attempts VALUES(?,?,?)',(username,count,t+900));audit(c,row['id'] if row else None,'login.failed',username);c.commit();raise Err(401,'اسم المستخدم أو كلمة المرور غير صحيحة.')
    if row['mfa_secret'] and row['role'] in ('admin','approver'):
@@ -369,7 +369,7 @@ def app(e,start):
      if not d.get('otp'):raise Err(401,'أدخل رمز التحقق من تطبيق المصادقة.')
      count=(a['count'] if a and a['until']>t else 0)+1;c.execute('INSERT OR REPLACE INTO attempts VALUES(?,?,?)',(username,count,t+900));audit(c,row['id'],'mfa.failed',username);c.commit();raise Err(401,'رمز التحقق غير صحيح أو سبق استخدامه.')
     c.execute('UPDATE users SET mfa_last=? WHERE id=?',(step,row['id']))
-   c.execute('DELETE FROM attempts WHERE username=?',(username,));c.execute('DELETE FROM sessions WHERE last_seen<? OR created<?',(t-1800,t-28800));token=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32);c.execute('INSERT INTO sessions VALUES(?,?,?,?,?)',(digest(token),row['id'],csrf,t,t));audit(c,row['id'],'login',row['username']);return ok({'user':public_user(row),'csrf':csrf},[('Set-Cookie',cookie(token))])
+   c.execute('DELETE FROM attempts WHERE username=%s',(username,));c.execute('DELETE FROM sessions WHERE last_seen<? OR created<?',(t-1800,t-28800));token=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32);c.execute('INSERT INTO sessions VALUES(?,?,?,?,?)',(digest(token),row['id'],csrf,t,t));audit(c,row['id'],'login',row['username']);return ok({'user':public_user(row),'csrf':csrf},[('Set-Cookie',cookie(token))])
   if p=='/api/me' and m=='GET':
    if not u:raise Err(401,'سجل الدخول أولاً.')
    return ok({'user':public_user(u),'csrf':u['csrf']})
@@ -396,7 +396,7 @@ def app(e,start):
    if what=='create' and m=='POST':
     username=field(d,'username',40).lower();valid_user(username);name=field(d,'name',100);role=d.get('role');pw=d.get('password');valid_pass(pw)
     if role not in ROLES:raise Err(400,'دور غير صالح.')
-    if c.execute('SELECT 1 FROM users WHERE username=?',(username,)).fetchone():raise Err(409,'اسم المستخدم مستخدم.')
+    if c.execute('SELECT 1 FROM users WHERE username=%s',(username,)).fetchone():raise Err(409,'اسم المستخدم مستخدم.')
     i=c.execute('INSERT INTO users(username,name,role,password,created) VALUES(?,?,?,?,?)',(username,name,role,password_hash(pw),now())).lastrowid;audit(c,u['id'],'user.created',i);return ok({'ok':True})
    if what in ('reset','toggle','revoke','mfa-reset') and m=='POST':
     i=d.get('id');row=c.execute('SELECT * FROM users WHERE id=?',(i,)).fetchone()
@@ -509,7 +509,7 @@ if __name__=='__main__':
   name=sys.argv[2];pw=getpass.getpass('New temporary password: ');valid_pass(pw)
   if pw!=getpass.getpass('Confirm: '):sys.exit('Passwords do not match')
   with closing(connect()) as c:
-   c.execute('BEGIN IMMEDIATE');row=c.execute("SELECT id FROM users WHERE username=? AND role='admin'",(name,)).fetchone()
+   c.execute('BEGIN IMMEDIATE');row=c.execute("SELECT id FROM users WHERE username=%s AND role='admin'",(name,)).fetchone()
    if not row:sys.exit('Admin not found')
    c.execute('UPDATE users SET password=?,active=1,must_change=1,mfa_secret=NULL,mfa_pending=NULL,mfa_last=-1 WHERE id=?',(password_hash(pw),row['id']));c.execute('DELETE FROM sessions WHERE user_id=?',(row['id'],));audit(c,None,'admin.recovered',row['id']);c.commit()
   print('Admin recovered; password change and MFA required.')
