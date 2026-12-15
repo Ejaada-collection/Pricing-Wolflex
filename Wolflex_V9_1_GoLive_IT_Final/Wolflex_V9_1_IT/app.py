@@ -10,7 +10,7 @@ from http.cookies import SimpleCookie
 from wsgiref.simple_server import make_server
 os.umask(0o077)
 ROOT=Path(__file__).resolve().parent
-DB=Path(os.getenv('WLX_DB',str(ROOT/'data'/'wolflex.sqlite3')))
+DB=Path(os.getenv('WLX_DB','/tmp/wolflex.sqlite3'))
 ORIGIN=os.getenv('WLX_ORIGIN','http://127.0.0.1:8000').rstrip('/')
 SECURE=ORIGIN.startswith('https://')
 POLICY=json.loads((ROOT/'policy.json').read_text())
