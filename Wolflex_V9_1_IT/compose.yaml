@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      WLX_ORIGIN: ${WLX_ORIGIN:?Set HTTPS origin in .env}
+      WLX_DB: /app/data/wolflex.sqlite3
+      WLX_KEY_FILE: /run/secrets/wolflex.key
+      WLX_EMPLOYEE_DISCOUNT: ${WLX_EMPLOYEE_DISCOUNT:-10}
+      WLX_APPROVER_DISCOUNT: ${WLX_APPROVER_DISCOUNT:-30}
+      WLX_VALID_DAYS: ${WLX_VALID_DAYS:-10}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - wolflex_data:/app/data
+      - ./secrets/wolflex.key:/run/secrets/wolflex.key:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+volumes:
+  wolflex_data:
